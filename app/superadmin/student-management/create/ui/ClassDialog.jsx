@@ -1,3 +1,4 @@
+"use client"
 import { Button } from "@/components/ui/button"
 import {
   Dialog,
@@ -13,34 +14,29 @@ import { Field, FieldGroup } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { CirclePlus } from "lucide-react"
+import ClassForm from "./ClassForm"
+import { useState } from "react"
 
-export function ClassDialog() {
+export function ClassDialog({setOpen,open}) {
+
   return (
-    <Dialog>
+    <Dialog open={open} onOpenChange={setOpen}>
       <form>
-        <DialogTrigger render={<Button className={"bg-primary cursor-pointer"} variant="outline"><CirclePlus/> Create Class</Button>} />
-        <DialogContent className="sm:max-w-sm">
+        <DialogContent className="w-full sm:max-w-[1000px]">
           <DialogHeader>
-            <DialogTitle>Edit profile</DialogTitle>
+            <DialogTitle>Create Class</DialogTitle>
             <DialogDescription>
-              Make changes to your profile here. Click save when you&apos;re
+              Make  to your class here. Click save when you&apos;re
               done.
             </DialogDescription>
           </DialogHeader>
           <FieldGroup>
-            <Field>
-              <Label htmlFor="name-1">Name</Label>
-              <Input id="name-1" name="name" defaultValue="Pedro Duarte" />
-            </Field>
-            <Field>
-              <Label htmlFor="username-1">Username</Label>
-              <Input id="username-1" name="username" defaultValue="@peduarte" />
-            </Field>
+            <ClassForm setOpen={setOpen} />
           </FieldGroup>
-          <DialogFooter>
+          {/* <DialogFooter>
             <DialogClose render={<Button variant="outline">Cancel</Button>} />
             <Button type="submit">Save changes</Button>
-          </DialogFooter>
+          </DialogFooter> */}
         </DialogContent>
       </form>
     </Dialog>

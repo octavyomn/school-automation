@@ -4,7 +4,7 @@ import { NextResponse } from "next/server"
 export async function POST(request, response) {
     const { categoryName, acid } = await request.json()
 
-    if (!categoryName && !acid) {
+    if (!categoryName || !acid) {
         return NextResponse.json({ message: "Please fill The Details" }, { status: 500 })
     }
 

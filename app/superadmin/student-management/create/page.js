@@ -2,17 +2,20 @@
 import { Button } from '@/components/ui/button'
 
 import { Book, Calendar, Grid, PersonHeight, Shapes } from 'lucide-react'
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import { Tablelist } from './ui/Tablelist'
 import Semester from './component/Semester'
 import Class from './component/Class'
 import Category from './component/Category'
 import Subject from './component/Subject'
 import { ClassDialog } from './ui/ClassDialog'
-import { useRouter } from 'next/navigation'
+import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 
 export default function page() {
   const router = useRouter()
+  const pathName = usePathname()
+  const searchParms = useSearchParams()
+
   const [active, setActive] = useState(1)
   const menu = [
     {
@@ -41,9 +44,31 @@ export default function page() {
     },
 
   ]
+  const parms = new URLSearchParams(searchParms.toString())
+
+
+  useEffect(() => {
+    const findStep = searchParms.get("step")
+
+    if (findStep === null) {
+      parms.set("step", menu[0].src)
+      router.replace(`${pathName}?${parms.toString()}`, { scroll: false })
+      setActive(menu[0].id)
+    } else {
+      const find = menu.find((item) => item.src === findStep)
+      setActive(find.id)
+    }
+  }, [searchParms, pathName, router, menu])
   const handelActive = (id, src) => {
-    setActive(id)
-  }
+    setActive(id);
+
+    const params = new URLSearchParams(searchParms.toString());
+    params.set("step", src);
+
+    router.replace(`${pathName}?${params.toString()}`, {
+      scroll: false
+    });
+  };
 
   return (
     <div>

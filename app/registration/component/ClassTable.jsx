@@ -118,32 +118,30 @@ const seMister = [
     }
 ]
 
-export function ClassTable() {
+export function ClassTable({ subjectData, menu }) {
     return (
         <Table>
-            <TableCaption>A list of your recent invoices.</TableCaption>
+            <TableCaption>A list of your Subject</TableCaption>
             <TableHeader>
                 <TableRow>
-                    <TableHead className="w-[100px]">Invoice</TableHead>
-                    <TableHead>Status</TableHead>
-                    <TableHead>Method</TableHead>
-                    <TableHead className="text-right">Amount</TableHead>
+                    {menu?.map((item) => (
+                        <TableHead className="w-[100px]">{item}</TableHead>
+                    ))}
                 </TableRow>
             </TableHeader>
             <TableBody>
-                {invoices.map((invoice) => (
-                    <TableRow key={invoice.invoice}>
-                        <TableCell className="font-medium">{invoice.invoice}</TableCell>
-                        <TableCell>{invoice.paymentStatus}</TableCell>
-                        <TableCell>{invoice.paymentMethod}</TableCell>
-                        <TableCell className="text-right">{invoice.totalAmount}</TableCell>
+                {subjectData?.map((item) => (
+                    <TableRow key={item.sub_id}>
+                        <TableCell className="font-medium">{item.subject_code}</TableCell>
+                        <TableCell>{item.subject_name}</TableCell>
+                        <TableCell>{item.category_name}</TableCell>
                     </TableRow>
                 ))}
             </TableBody>
             <TableFooter>
                 <TableRow>
-                    <TableCell colSpan={3}>Total</TableCell>
-                    <TableCell className="text-right">$2,500.00</TableCell>
+                    <TableCell colSpan={3}>Total Subject</TableCell>
+                    <TableCell className="text-right">{subjectData?.length}</TableCell>
                 </TableRow>
             </TableFooter>
         </Table>

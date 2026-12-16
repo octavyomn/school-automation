@@ -9,7 +9,7 @@ const secret = new TextEncoder().encode(process.env.JWT_SECRET);
 export async function POST(request, response) {
     const { email, password, loginType } = await request.json()
 
-    if (!email && !password && !loginType) {
+    if (!email || !password || !loginType) {
         return NextResponse.json({ message: "Your Credintial are not support" }, { status: 500 })
     }
 

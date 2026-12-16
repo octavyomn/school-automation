@@ -10,6 +10,8 @@ export async function apiToast(apiCall, messages) {
       id: toastId,
     })
 
+    console.log(response.data)
+
     return response.data
   } catch (error) {
     toast.error(

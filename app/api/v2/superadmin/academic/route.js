@@ -20,7 +20,7 @@ export async function POST(request, response) {
     try {
         const { name, start, end, note } = await request.json()
 
-        if (!name && !start && !end && !note) {
+        if (!name || !start || !end || !note) {
             return NextResponse.json({ message: "Please Fill Your Field" }, { status: 500 })
         }
 
@@ -49,7 +49,7 @@ export async function POST(request, response) {
         const query = `INSERT INTO academic (academic_id,academic_code,academic_name,academic_start,academic_end,academic_note,academic_status,create_by) VALUE(?,?,?,?,?,?,?,?)`
 
         const [result] = await pool.execute(query, [ID, coDe, name, start, end, note ?? null, true, getDt.username ?? null])
-        if (!result && !result[0].length === 0) {
+        if (!result || !result[0].length === 0) {
             return NextResponse.json({ message: "Database error" }, { status: 500 })
         }
 

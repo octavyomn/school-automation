@@ -9,21 +9,8 @@ import axios from 'axios'
 import { toast } from 'sonner'
 import { SubjectItem } from './SubjectItem'
 
-export default function ClassForm() {
+export default function ClassForm({setOpen}) {
 
-    const field = [
-        "Subject Code", "Subject Name", "Category", "Academy Year", "Action"
-    ]
-    const Option = [
-        {
-            id: 1,
-            label: "Edit",
-        },
-        {
-            id: 2,
-            label: "Delete",
-        }
-    ]
 
     const [classDate, setCLass] = useState()
     const [refresh, setRefresh] = useState(false);
@@ -53,18 +40,21 @@ export default function ClassForm() {
     const [classValue, setClassValue] = useState()
     const [subject, setSubject] = useState()
     const [acid, setAcid] = useState()
-    const [categoryId, setCategoryID] = useState()
 
 
-    const handelApiCallSubject = async () => {
-        const res = await axios.post("/api/v2/superadmin/student/create/subject", {
-            subjectName, acid, categoryId
+    const handelApiCallClass = async () => {
+        if(!className || !classValue || !acid || !currentSelect){
+            return toast.error("please field field")
+        }
+        const res = await axios.post("/api/v2/superadmin/student/create/class", {
+            className, classValue, acid, currentSelect,
         })
         if (!res.status === 200) {
             return toast.error(res.data.message || "Server error")
         }
 
         setRefresh(prev => !prev);
+        setOpen(false)
         // setSemData((prv) => [...prv, newData])
         toast.success(res.data.message || "Semester Genrete Succesfull")
     }
@@ -89,16 +79,23 @@ export default function ClassForm() {
 
     const handelSelect = (id) => {
         if (!id) {
-            return toast.error("Please Try again")
+            return toast.error("Please Try again");
         }
-        const exist = currentSelect.find((item) => item.subject_id === id)
-        if (exist) {
-            setCurrentSelect((prev) =>
-                prev.filter((item) => item.subject_id !== id)
+
+
+        setCurrentSelect((prev) => {
+            const exists = prev.some(
+                (item) => String(item.subject_id) === String(id)
             );
-        }
-        setCurrentSelect((prv) => [...prv, { subject_id: id }])
-    }
+            if (exists) {
+                return prev.filter(
+                    (item) => String(item.subject_id) !== String(id)
+                );
+            }
+
+            return [...prev, { subject_id: id }];
+        });
+    };
 
     useEffect(() => {
         console.log(currentSelect)
@@ -119,8 +116,8 @@ export default function ClassForm() {
                     <Field>
                         <FieldLabel>Class Value</FieldLabel>
                         <Input
-                            value={className}
-                            onValueChange={setClassName}
+                            value={classValue}
+                            onValueChange={setClassValue}
                             placeholder="1,2,3,4,5,6,......."
                         />
                     </Field>
@@ -148,7 +145,7 @@ export default function ClassForm() {
                     </div>
                 </FieldGroup>
                 <div className='w-full '>
-                    <Button className={"cursor-pointer"} onClick={(e) => handelApiCallSubject()}>Submit</Button>
+                    <Button className={"cursor-pointer"} onClick={(e) => handelApiCallClass()}>Submit</Button>
                 </div>
             </form>
             <div className="div w-full">

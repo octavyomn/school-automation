@@ -1,5 +1,5 @@
 "use client"
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
 import {
@@ -30,54 +30,56 @@ import {
     SelectValue,
 } from "@/components/ui/select"
 import { ClassTable } from './ClassTable'
+import { toast } from 'sonner'
 
 
 export default function Form2({ next }) {
 
-    const [startDate, setStartDate] = useState()
-    const [endDate, setEndDate] = useState()
+    const [classes, setClass] = useState()
+    const [subjectData,setSubjectData] = useState()
 
-    const [formData, setFormData] = useState({})
-    const formatDate = (date) => {
-        if (!date) return ""
 
-        const year = date.getFullYear()
-        const month = String(date.getMonth() + 1).padStart(2, "0")
-        const day = String(date.getDate()).padStart(2, "0")
+    const menu =[
+        "Subject Code","Subject Name","SubjectType"
+    ]
+    // const classes = [
+    //     { class_id: "SC-1-2026-2027", label: "1", value: "1" },
+    //     { class_id: "SC-2-2026-2027", label: "2", value: "2" },
+    //     { class_id: "SC-3-2026-2027", label: "3", value: "3" },
+    //     { class_id: "SC-4-2026-2027", label: "4", value: "4" },
+    //     { class_id: "SC-5-2026-2027", label: "5", value: "5" },
+    //     { class_id: "SC-6-2026-2027", label: "6", value: "6" },
+    //     { class_id: "SC-7-2026-2027", label: "7", value: "7" },
+    //     { class_id: "SC-8-2026-2027", label: "8", value: "8" },
+    //     { class_id: "SC-9-2026-2027", label: "9", value: "9" },
+    //     { class_id: "SC-10-2026-2027", label: "10", value: "10" },
+    //     { class_id: "SC-11-2026-2027", label: "11", value: "11" },
+    //     { class_id: "SC-12-2026-2027", label: "12", value: "12" },
 
-        return `${year}-${month}-${day}`
+    // ]
+    useEffect(() => {
+        handelApiCallClass()
+        // console.log(subjectData)
+    }, [])
+
+    const handelApiCallClass = async () => {
+        const res = await axios.get("/api/v1/registration/class")
+        if (!res) {
+            toast.error("Server error")
+        }
+        setClass(res.data.result)
     }
-
-
-    const handelCreateAPi = async () => {
-        const res = await apiToast(axios.post('/api/v2/superadmin/academic', { name: formData.setName, start: formatDate(startDate), end: formatDate(endDate), note: formData.setNote }),
+    const handelApiCallgetSubjectbyClass = async (classId) => {
+        const res = await apiToast(axios.get("/api/v1/registration/class-by-subject?classId=" + classId),
             {
-                loading: "Creating Academic...",
-                success: "Academic created successfully!",
-                error: "Failed to create Academic.",
+                loading: "Added Subject...",
+                success: "Subject Added successfully!",
+                error: "Failed to Add Subject try again.",
             }
         )
-        return res
-
+        console.log("hii"+res.result)
+        setSubjectData(res.result)
     }
-
-    const [isChecked, setIsChecked] = useState(false)
-
-    const classes = [
-        { class_id: "SC-1-2026-2027", label: "1", value: "1" },
-        { class_id: "SC-2-2026-2027", label: "2", value: "2" },
-        { class_id: "SC-3-2026-2027", label: "3", value: "3" },
-        { class_id: "SC-4-2026-2027", label: "4", value: "4" },
-        { class_id: "SC-5-2026-2027", label: "5", value: "5" },
-        { class_id: "SC-6-2026-2027", label: "6", value: "6" },
-        { class_id: "SC-7-2026-2027", label: "7", value: "7" },
-        { class_id: "SC-8-2026-2027", label: "8", value: "8" },
-        { class_id: "SC-9-2026-2027", label: "9", value: "9" },
-        { class_id: "SC-10-2026-2027", label: "10", value: "10" },
-        { class_id: "SC-11-2026-2027", label: "11", value: "11" },
-        { class_id: "SC-12-2026-2027", label: "12", value: "12" },
-
-    ]
 
 
     return (
@@ -85,26 +87,28 @@ export default function Form2({ next }) {
             <form>
                 <FieldGroup>
                     <FieldSet>
-                        <FieldLegend>New Registration Form</FieldLegend>
+                        <FieldLegend>Select Your Class</FieldLegend>
                         <FieldDescription>
-                            Enter Your Valied Details With Proof for Fast Approved
+                            !Information Subject already decided What tech so It's no Changable Or Subject Automaticly Appear  
                         </FieldDescription>
-                        <div className="grid grid-cols-2 gap-8">
+                        <div className="grid">
                             <FieldGroup className={"gap-2 "}>
                                 <Field className={"grid grid-col-1"}>
                                     <div className="grid w-full">
                                         <FieldLabel htmlFor="checkout-7j9-card-name-43j" className={"w-full"}>
                                             Class <span className='text-red-500'>*</span>
                                         </FieldLabel>
-                                        <Select items={classes}>
+                                        <Select
+                                            onValueChange={handelApiCallgetSubjectbyClass}
+                                        >
                                             <SelectTrigger className="w-full">
                                                 <SelectValue placeholder="1,12" />
                                             </SelectTrigger>
                                             <SelectContent>
                                                 <SelectGroup>
-                                                    {classes.map((item) => (
-                                                        <SelectItem key={item.value} value={item.value}>
-                                                            {item.label}
+                                                    {classes?.map((item) => (
+                                                        <SelectItem key={item.class_id} value={item.class_id}>
+                                                            {item.class_value}
                                                         </SelectItem>
                                                     ))}
                                                 </SelectGroup>
@@ -113,266 +117,8 @@ export default function Form2({ next }) {
                                     </div>
                                 </Field>
                                 <Field className={"grid  grid-cols-1 items-center py-4"}>
-                                    <ClassTable/>
+                                    <ClassTable subjectData={subjectData} menu={menu} />
                                 </Field>
-                                <FieldSeparator className={"p-6"} />
-
-                            </FieldGroup>
-                            <FieldGroup>
-                                <Field className={"grid  grid-cols-2"}>
-                                    <div className="grid">
-                                        <FieldLabel htmlFor="checkout-7j9-card-name-43j">
-                                            Father Name  <span className='text-red-500'>*</span>
-                                        </FieldLabel>
-                                        <Input
-                                            id="checkout-7j9-card-name-43j"
-                                            placeholder=""
-                                            required
-                                            className={"bg-white"}
-                                            value={formData.name}
-                                            onChange={(e) =>
-                                                setFormData({
-                                                    ...formData,
-                                                    setName: e.target.value,
-                                                })
-                                            }
-                                        />
-                                    </div>
-                                    <div className="grid">
-                                        <FieldLabel htmlFor="checkout-7j9-card-name-43j">
-                                            Mother Name  <span className='text-red-500'>*</span>
-                                        </FieldLabel>
-                                        <Input
-                                            id="checkout-7j9-card-name-43j"
-                                            placeholder=""
-                                            required
-                                            className={"bg-white"}
-                                            value={formData.name}
-                                            onChange={(e) =>
-                                                setFormData({
-                                                    ...formData,
-                                                    setName: e.target.value,
-                                                })
-                                            }
-                                        />
-                                    </div>
-
-                                </Field>
-                                <Field className={"grid  grid-cols-3"}>
-
-                                    <div className="grid">
-                                        <FieldLabel htmlFor="checkout-7j9-card-name-43j">
-                                            Religion  <span className='text-red-500'>*</span>
-                                        </FieldLabel>
-                                        <Input
-                                            id="checkout-7j9-card-name-43j"
-                                            placeholder=""
-                                            required
-                                            className={"bg-white"}
-                                            value={formData.name}
-                                            onChange={(e) =>
-                                                setFormData({
-                                                    ...formData,
-                                                    setName: e.target.value,
-                                                })
-                                            }
-                                        />
-                                    </div>
-                                    <div className="grid">
-                                        <FieldLabel htmlFor="checkout-7j9-card-name-43j">
-                                            Cast  <span className='text-red-500'>*</span>
-                                        </FieldLabel>
-                                        <Input
-                                            id="checkout-7j9-card-name-43j"
-                                            placeholder=""
-                                            required
-                                            className={"bg-white"}
-                                            value={formData.name}
-                                            onChange={(e) =>
-                                                setFormData({
-                                                    ...formData,
-                                                    setName: e.target.value,
-                                                })
-                                            }
-                                        />
-                                    </div>
-                                    <div className="grid">
-                                        <FieldLabel htmlFor="checkout-7j9-card-name-43j">
-                                            Nationality  <span className='text-red-500'>*</span>
-                                        </FieldLabel>
-                                        <Input
-                                            id="checkout-7j9-card-name-43j"
-                                            placeholder=""
-                                            required
-                                            className={"bg-white"}
-                                            value={formData.name}
-                                            onChange={(e) =>
-                                                setFormData({
-                                                    ...formData,
-                                                    setName: e.target.value,
-                                                })
-                                            }
-                                        />
-                                    </div>
-
-
-                                </Field>
-                                <Field className={"grid  grid-cols-2"}>
-                                    <div className="grid">
-                                        <FieldLabel htmlFor="checkout-7j9-card-name-43j">
-                                            Anual Income  <span className='text-red-500'>*</span>
-                                        </FieldLabel>
-                                        <Input
-                                            id="checkout-7j9-card-name-43j"
-                                            placeholder=""
-                                            required
-                                            className={"bg-white"}
-                                            value={formData.name}
-                                            onChange={(e) =>
-                                                setFormData({
-                                                    ...formData,
-                                                    setName: e.target.value,
-                                                })
-                                            }
-                                        />
-                                    </div>
-                                    <div className="grid">
-                                        <FieldLabel htmlFor="checkout-7j9-card-name-43j">
-                                            Income Source  <span className='text-red-500'>*</span>
-                                        </FieldLabel>
-                                        <Input
-                                            id="checkout-7j9-card-name-43j"
-                                            placeholder=""
-                                            required
-                                            className={"bg-white"}
-                                            value={formData.name}
-                                            onChange={(e) =>
-                                                setFormData({
-                                                    ...formData,
-                                                    setName: e.target.value,
-                                                })
-                                            }
-                                        />
-                                    </div>
-
-                                </Field>
-                                <Field className={"grid  grid-cols-3"}>
-
-                                    <div className="grid">
-                                        <FieldLabel htmlFor="checkout-7j9-card-name-43j">
-                                            Landmark/House No/Near  <span className='text-red-500'>*</span>
-                                        </FieldLabel>
-                                        <Input
-                                            id="checkout-7j9-card-name-43j"
-                                            placeholder=""
-                                            required
-                                            className={"bg-white"}
-                                            value={formData.name}
-                                            onChange={(e) =>
-                                                setFormData({
-                                                    ...formData,
-                                                    setName: e.target.value,
-                                                })
-                                            }
-                                        />
-                                    </div>
-                                    <div className="grid">
-                                        <FieldLabel htmlFor="checkout-7j9-card-name-43j">
-                                            City  <span className='text-red-500'>*</span>
-                                        </FieldLabel>
-                                        <Input
-                                            id="checkout-7j9-card-name-43j"
-                                            placeholder=""
-                                            required
-                                            className={"bg-white"}
-                                            value={formData.name}
-                                            onChange={(e) =>
-                                                setFormData({
-                                                    ...formData,
-                                                    setName: e.target.value,
-                                                })
-                                            }
-                                        />
-                                    </div>
-                                    <div className="grid">
-                                        <FieldLabel htmlFor="checkout-7j9-card-name-43j">
-                                            District  <span className='text-red-500'>*</span>
-                                        </FieldLabel>
-                                        <Input
-                                            id="checkout-7j9-card-name-43j"
-                                            placeholder=""
-                                            required
-                                            className={"bg-white"}
-                                            value={formData.name}
-                                            onChange={(e) =>
-                                                setFormData({
-                                                    ...formData,
-                                                    setName: e.target.value,
-                                                })
-                                            }
-                                        />
-                                    </div>
-                                    <div className="grid">
-                                        <FieldLabel htmlFor="checkout-7j9-card-name-43j">
-                                            State  <span className='text-red-500'>*</span>
-                                        </FieldLabel>
-                                        <Input
-                                            id="checkout-7j9-card-name-43j"
-                                            placeholder=""
-                                            required
-                                            className={"bg-white"}
-                                            value={formData.name}
-                                            onChange={(e) =>
-                                                setFormData({
-                                                    ...formData,
-                                                    setName: e.target.value,
-                                                })
-                                            }
-                                        />
-                                    </div>
-                                    <div className="grid">
-                                        <FieldLabel htmlFor="checkout-7j9-card-name-43j">
-                                            Pin Code  <span className='text-red-500'>*</span>
-                                        </FieldLabel>
-                                        <Input
-                                            id="checkout-7j9-card-name-43j"
-                                            placeholder=""
-                                            required
-                                            className={"bg-white"}
-                                            value={formData.name}
-                                            onChange={(e) =>
-                                                setFormData({
-                                                    ...formData,
-                                                    setName: e.target.value,
-                                                })
-                                            }
-                                        />
-                                    </div>
-                                </Field>
-                                <Field className={"grid  grid-cols-1"}>
-
-
-                                    <div className="grid">
-                                        <FieldLabel htmlFor="checkout-7j9-card-name-43j">
-                                            Full Adress  <span className='text-red-500'>*</span>
-                                        </FieldLabel>
-                                        <Textarea
-                                            id="checkout-7j9-card-name-43j"
-                                            placeholder=""
-                                            required
-                                            className={"bg-white"}
-                                            value={formData.name}
-                                            onChange={(e) =>
-                                                setFormData({
-                                                    ...formData,
-                                                    setName: e.target.value,
-                                                })
-                                            }
-                                        />
-                                    </div>
-
-                                </Field>
-
                             </FieldGroup>
                         </div>
 
@@ -384,7 +130,7 @@ export default function Form2({ next }) {
                             <Button onClick={() => next()} className={"text-normal cursor-pointer p-6 text-lg rounded-full"}><ChevronRight /> Next</Button>
                             <Button variant="outline" type="button" className={"cursor-pointer p-6 text-lg rounded-full"}>
                                 <Eraser />
-                                Clear
+                                Back
                             </Button>
                         </div>
 

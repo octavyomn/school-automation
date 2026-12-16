@@ -5,7 +5,7 @@ export async function POST(request, response) {
     const { subjectName, acid, categoryId } = await request.json()
 
     console.log(categoryId)
-    if (!subjectName && !acid && !categoryId) {
+    if (!subjectName || !acid || !categoryId) {
         return NextResponse.json({ message: "Please fill The Details" }, { status: 500 })
     }
 

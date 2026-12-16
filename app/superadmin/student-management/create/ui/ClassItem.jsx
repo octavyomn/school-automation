@@ -9,23 +9,25 @@ import {
     ItemMedia,
     ItemTitle,
 } from "@/components/ui/item"
+import { ClassDialog } from "./ClassDialog"
 
-export function ClassItem() {
+export function ClassItem({ classDetails }) {
     return (
-        <div className="flex w-full  flex-col gap-6">
-            <Item variant="outline">
-                <ItemContent>
-                    <ItemTitle>Basic Item</ItemTitle>
-                    <ItemDescription>
-                        A simple item with title and description.
-                    </ItemDescription>
-                </ItemContent>
-                <ItemActions>
-                    <Button variant="outline" className={"cursor-pointer"} size="sm">
-                        View
-                    </Button>
-                </ItemActions>
-            </Item>
+        <div className="flex w-full  flex-col gap-2">
+            {classDetails?.map((item, index) => (
+                <Item variant="outline" key={index}>
+                    <ItemContent>
+                        <ItemTitle>{item.class_value} <p>({item.class_name})</p></ItemTitle>
+                        <ItemDescription className={"text-[12px]"}>
+                            {item.class_id} - {item.class_code}
+                        </ItemDescription>
+                    </ItemContent>
+                    <ItemActions>
+                        <ClassDialog/>
+                    </ItemActions>
+                </Item>
+            ))}
+
         </div>
     )
 }

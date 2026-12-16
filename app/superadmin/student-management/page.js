@@ -16,6 +16,7 @@ import Link from 'next/link'
 export default function page() {
     const router = useRouter()
     const [active, setActive] = useState(1)
+    
     const menu = [
         {
             id: 1,
